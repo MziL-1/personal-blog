@@ -1,0 +1,128 @@
+---
+title: "深入理解 React Server Components"
+date: "2025-05-08"
+category: "前端"
+tags: ["React", "Next.js", "性能优化"]
+excerpt: "React Server Components 是 React 生态系统的一次重大变革，它允许组件在服务器端渲染，从而减少客户端 JavaScript 的体积。"
+---
+
+React Server Components（RSC）是 React 18 引入的一项革命性特性，它彻底改变了我们构建 React 应用的方式。本文将深入探讨 RSC 的工作原理、优势以及如何在实际项目中应用。
+
+## 什么是 Server Components
+
+Server Components 是一种在服务器端执行的 React 组件。与传统的 Client Components 不同，Server Components 不会向客户端发送任何 JavaScript 代码。
+
+### 核心优势
+
+- **零 Bundle Size**：Server Components 的代码不会打包到客户端 bundle 中
+- **直接访问后端资源**：可以直接访问数据库、文件系统等服务器端资源
+- **自动代码分割**：每个 Server Component 都是独立的，天然支持代码分割
+
+## 与 Client Components 的区别
+
+| 特性 | Server Component | Client Component |
+|------|-----------------|------------------|
+| 执行环境 | 服务器 | 浏览器 |
+| Bundle Size | 零 | 包含在 bundle 中 |
+| 访问后端 | 直接访问 | 通过 API |
+| 交互性 | 无 | 完整交互 |
+| Hooks | 不支持 | 支持 |
+
+## 实际应用示例
+
+下面是一个 Server Component 的示例，它直接从数据库获取数据：
+
+```tsx
+// app/posts/page.tsx - Server Component
+import { db } from "@/lib/db";
+
+export default async function PostsPage() {
+  const posts = await db.post.findMany();
+
+  return (
+    <div>
+      <h1>文章列表</h1>
+      {posts.map((post) => (
+        <article key={post.id}>
+          <h2>{post.title}</h2>
+          <p>{post.excerpt}</p>
+        </article>
+      ))}
+    </div>
+  );
+}
+```
+
+## 最佳实践
+
+### 1. 合理划分组件边界
+
+将数据获取逻辑放在 Server Components 中，将交互逻辑放在 Client Components 中：
+
+```tsx
+// Server Component
+import { LikeButton } from "./LikeButton"; // Client Component
+
+export default async function Post({ id }) {
+  const post = await db.post.findUnique({ where: { id } });
+
+  return (
+    <article>
+      <h1>{post.title}</h1>
+      <p>{post.content}</p>
+      <LikeButton postId={id} /> {/* Client Component for interactivity */}
+    </article>
+  );
+}
+```
+
+### 2. 避免在 Server Components 中使用浏览器 API
+
+Server Components 在服务器端执行，因此不能访问 `window`、`document` 等浏览器 API。
+
+### 3. 利用 Streaming 提升用户体验
+
+Next.js 的 App Router 会自动对 Server Components 进行流式渲染：
+
+```tsx
+import { Suspense } from "react";
+
+export default function Page() {
+  return (
+    <div>
+      <h1>我的应用</h1>
+      <Suspense fallback={<Loading />}>
+        <SlowComponent /> {/* 这个组件会流式渲染 */}
+      </Suspense>
+    </div>
+  );
+}
+```
+
+## 性能优化技巧
+
+1. **优先使用 Server Components**：默认将所有组件设为 Server Components，只在需要交互的地方使用 Client Components
+
+2. **缓存策略**：利用 Next.js 的 `fetch` 缓存机制：
+
+```tsx
+// 数据会被缓存
+const data = await fetch("https://api.example.com/data", {
+  cache: "force-cache",
+});
+```
+
+3. **增量静态再生 (ISR)**：
+
+```tsx
+// 每 60 秒重新生成页面
+export const revalidate = 60;
+```
+
+## 总结
+
+React Server Components 代表了前端开发的未来方向。通过将组件逻辑合理地分配到服务器和客户端，我们可以构建出更快、更轻量的 Web 应用。
+
+> "The best code is the code you don't ship to the client." — React Team
+
+随着 Next.js 13+ App Router 的普及，Server Components 正在成为 React 应用的标准实践。掌握这项技术，将帮助你在现代 Web 开发中保持竞争力。

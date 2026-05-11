@@ -1,0 +1,121 @@
+---
+title: "CSS Grid 布局完全指南"
+date: "2025-04-28"
+category: "CSS"
+tags: ["CSS", "布局", "Grid"]
+excerpt: "从基础到进阶，全面掌握 CSS Grid 布局系统。"
+---
+
+CSS Grid 是 CSS 最强大的布局系统。与 Flexbox 一维布局不同，Grid 是二维的，可以同时处理行和列。
+
+## 基础概念
+
+### 创建 Grid 容器
+
+```css
+.container {
+  display: grid;
+  grid-template-columns: 200px 200px 200px;
+  grid-template-rows: 100px 100px;
+  gap: 20px;
+}
+```
+
+### fr 单位
+
+`fr` 代表 fraction（分数），是 Grid 的专属单位：
+
+```css
+.container {
+  display: grid;
+  grid-template-columns: 1fr 2fr 1fr;
+  /* 中间列的宽度是两侧的 2 倍 */
+}
+```
+
+## 常用布局模式
+
+### 1. 响应式网格
+
+```css
+.container {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 20px;
+}
+```
+
+### 2. 圣杯布局
+
+```css
+.layout {
+  display: grid;
+  grid-template-columns: 200px 1fr 200px;
+  grid-template-rows: auto 1fr auto;
+  grid-template-areas:
+    "header header header"
+    "sidebar main aside"
+    "footer footer footer";
+  min-height: 100vh;
+}
+
+.header { grid-area: header; }
+.sidebar { grid-area: sidebar; }
+.main { grid-area: main; }
+.aside { grid-area: aside; }
+.footer { grid-area: footer; }
+```
+
+### 3. 重叠布局
+
+```css
+.container {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+}
+
+.item-1 {
+  grid-column: 1 / 8;
+  grid-row: 1;
+}
+
+.item-2 {
+  grid-column: 6 / 13;
+  grid-row: 1;
+  /* 与 item-1 重叠 */
+}
+```
+
+## Grid 与 Flexbox 对比
+
+| 场景 | 推荐方案 |
+|------|---------|
+| 一维布局（行或列） | Flexbox |
+| 二维布局（同时控制行列） | Grid |
+| 组件内部对齐 | Flexbox |
+| 页面整体布局 | Grid |
+| 响应式网格 | Grid |
+
+## 实用技巧
+
+### 居中布局
+
+```css
+.center {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+}
+```
+
+### 自适应卡片
+
+```css
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 24px;
+}
+```
+
+Grid 让复杂的布局变得简单，是现代 CSS 必备技能。
